@@ -1,0 +1,18 @@
+/* 강동미나 손그림 팔레트 — HANDDRAWN_SPEC.md 참고 */
+:root{
+  --hd-cream:      #FFF8E9;  /* 크림 배경 */
+  --hd-outline:    #8B5E3C;  /* 코코아 외곽선 */
+  --hd-outline-wm: #B86A3C;  /* 밝은 면 위 따뜻한 외곽선 */
+  --hd-butter:     #EDBA5E;  /* 버터 옐로 */
+  --hd-sage:       #8FA87B;  /* 세이지 그린 */
+  --hd-blue:       #7FA3C3;  /* 더스티 블루 */
+  --hd-coral:      #E08A7B;  /* 소프트 코랄 */
+  --hd-beige:      #E8D9C0;  /* 웜 베이지 */
+  --hd-cocoa:      #5C3C32;  /* 진한 코코아 */
+  --hd-ink:        #2E2A28;  /* 먹색 */
+  --hd-cut:        #C98F4E;  /* 재단선 */
+  --hd-rim:        #FFF8E9;  /* 오림 테두리 */
+
+  --hd-stroke:     0.9;      /* 기본 선 굵기 (100 단위 기준) */
+  --hd-wobble:     0.7;      /* 떨림 진폭 */
+}
