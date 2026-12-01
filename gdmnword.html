@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>my little words · 강동미나 단어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Bagel+Fat+One&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFBF2; --card:#FFFFFF; --ink:#2B211C; --ink2:#6E5C50; --grid:rgba(46,91,214,.12);
+  --butter:#FFCB1F; --butter-l:#FFE47E; --sage:#2FB36E; --sage-l:#B9ECCB; --sage-d:#1C8A50;
+  --blue:#4C7CF0; --blue-l:#C3D5FF; --coral:#FF6448; --coral-l:#FFC3B5; --coral-d:#D9452B; --beige:#F2DDBA;
+  --en:'Baloo 2',system-ui,sans-serif; --ko:'Jua',system-ui,sans-serif; --dis:'Bagel Fat One','Jua',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font-family:var(--ko);background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px, var(--paper)}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2.5px dashed var(--ink);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mark{color:#fff;position:relative;display:inline-block;font-family:var(--dis);font-size:36px;line-height:1;padding:8px 18px 6px;transform:rotate(-1.5deg)}
+.mark::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.85;background:repeating-linear-gradient(-45deg,var(--coral) 0 7px,#FF9A84 7px 14px);
+  clip-path:polygon(1% 4%,99% 0,97% 30%,100% 55%,98% 100%,2% 96%,0 68%,3% 40%)}
+.sub{font-size:14px;color:var(--ink2);margin:6px 0 0 4px}
+.stars{display:flex;align-items:center;gap:6px;font-family:var(--dis);font-size:26px;background:var(--card);border:3px solid var(--ink);border-radius:999px;padding:3px 14px 3px 8px;box-shadow:0 4px 0 var(--ink)}
+.stars svg{width:24px;height:24px}
+
+/* week stamps */
+.weeks{display:flex;gap:8px;overflow-x:auto;padding:8px 4px 12px;scrollbar-width:none}
+.weeks::-webkit-scrollbar{display:none}
+.wk{flex:0 0 auto;width:62px;text-align:center;position:relative}
+.wk .n{display:grid;place-items:center;width:52px;height:52px;margin:0 auto;border-radius:50%;border:3px dashed var(--ink2);font-family:var(--dis);font-size:25px;color:var(--ink2);background:var(--card)}
+.wk .r{display:block;font-size:12px;color:var(--ink2);margin-top:3px}
+.wk.on .n{border:3px solid var(--ink);background:var(--butter);color:var(--ink);transform:rotate(-8deg);box-shadow:0 4px 0 var(--ink)}
+.wk.on .r{color:var(--ink)}
+.wk .done{position:absolute;top:-2px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--sage);border:3px solid var(--ink);display:none;place-items:center}
+.wk .done svg{width:13px;height:13px}
+.wk.isdone .done{display:grid}
+
+/* hero */
+.hero{margin:16px 4px 16px}
+.hero h1{display:inline;margin:0;font-family:var(--dis);font-weight:400;font-size:60px;line-height:1;
+  background:linear-gradient(transparent 58%,var(--butter) 58%,var(--butter) 90%,transparent 90%);padding:0 6px}
+.hero p{margin:10px 0 0;color:var(--ink2);font-size:17px}
+
+/* notebook index tabs */
+.tabs{display:flex;gap:6px;margin:0 4px;position:relative;z-index:1}
+.tab{display:flex;align-items:center;gap:7px;padding:10px 18px 9px;border:3px solid var(--ink);border-bottom:0;font-weight:600;border-radius:14px 14px 0 0;background:var(--card);font-size:18px;color:var(--ink2);transform:translateY(4px);transition:transform .15s}
+.tab .dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--ink)}
+.tab[data-m="listen"] .dot{background:var(--butter)} .tab[data-m="spell"] .dot{background:var(--blue)} .tab[data-m="read"] .dot{background:var(--coral)}
+.tab.on{color:var(--ink);transform:none}
+.tab[data-m="listen"].on{background:var(--butter-l)} .tab[data-m="spell"].on{background:var(--blue-l)} .tab[data-m="read"].on{background:var(--coral-l)}
+.tab .ck{width:15px;height:15px;display:none}
+.tab.done .ck{display:block}
+#view{border-top:3px solid var(--ink);padding-top:22px}
+
+/* stickers: hand-drawn icon with white die-cut edge */
+.pic{display:grid;place-items:center}
+.pic svg{width:78%;height:78%;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px rgba(91,64,51,.22))}
+.pop svg{animation:hop .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hop{0%{transform:none}35%{transform:translateY(-12px) rotate(-6deg)}70%{transform:translateY(2px) scale(1.04,.96)}100%{transform:none}}
+
+/* listen: words hung on a clothesline */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 10px;flex-wrap:wrap}
+.hint{color:var(--ink2);font-size:17px}
+.line{position:relative;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:14px;padding:30px 8px 6px;margin-bottom:12px}
+.line::before{content:'';position:absolute;left:-10px;right:-10px;top:4px;height:30px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q200 34 400 4' fill='none' stroke='%232B211C' stroke-width='3.2' stroke-dasharray='7 4'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.wc{position:relative;text-align:center;padding:16px 6px 14px;border:3px solid var(--ink);border-radius:10px;background:var(--card);
+  transform-origin:50% -18px;animation:swing 3.6s ease-in-out infinite alternate;animation-delay:calc(var(--d,0s) * -1)}
+.wc:nth-child(4n+1){background:var(--butter-l)} .wc:nth-child(4n+2){background:var(--blue-l)} .wc:nth-child(4n+3){background:var(--sage-l)} .wc:nth-child(4n){background:var(--coral-l)}
+.wc::before{content:'';position:absolute;left:50%;top:-16px;width:12px;height:28px;margin-left:-6px;border-radius:3px;background:#E9A65A;border:3px solid var(--ink);
+  box-shadow:inset 0 9px 0 -7px rgba(91,64,51,.5)}
+@keyframes swing{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+@media (prefers-reduced-motion:reduce){.wc{animation:none}}
+.wc .pic{width:104px;height:104px;margin:0 auto 6px}
+.wc .no{position:absolute;top:6px;left:9px;font-family:var(--dis);font-size:16px;color:var(--ink2)}
+.wc .heard{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--sage);border:3px solid var(--ink);display:none;place-items:center}
+.wc .heard svg{width:12px;height:12px}
+.wc.ok .heard{display:grid}
+.wc .w{font-family:var(--en);font-weight:700;font-size:25px;line-height:1.1}
+.wc .m{font-size:15px;color:var(--ink2);margin-top:3px}
+.wc.playing{box-shadow:0 0 0 4px var(--butter),0 0 0 7px var(--ink)}
+@media (max-width:540px){.wc .pic{width:92px;height:92px}.hero h1{font-size:46px}.mark{font-size:30px}.tab{padding:9px 11px 8px;font-size:16px}.tab .dot{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:18px;padding:10px 20px;border-radius:999px;border:3px solid var(--ink);background:var(--card);box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn svg{width:16px;height:16px}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--butter)}
+.btn.ghost{border-style:dashed;box-shadow:none}
+
+/* notebook page */
+.card.stage,.card.result{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:32px 24px 24px;text-align:center;box-shadow:7px 7px 0 var(--ink)}
+.card.stage::before,.card.result::before{content:'';position:absolute;top:-13px;left:50%;width:120px;height:26px;margin-left:-60px;transform:rotate(-2deg);opacity:.9;
+  background:radial-gradient(circle,#fff 2.2px,transparent 2.6px) 0 0/11px 11px,var(--blue);
+  clip-path:polygon(2% 0,98% 4%,100% 28%,97% 50%,100% 74%,98% 100%,1% 96%,0 72%,3% 50%,0 26%)}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.small{font-size:15px;color:var(--ink2)}
+.prog{display:flex;justify-content:center;gap:7px;margin:2px 0 12px}
+.prog i{width:14px;height:14px;border-radius:4px;border:2.5px solid var(--ink2);transform:rotate(45deg)}
+.prog i.cur{background:var(--butter);border-color:var(--ink)} .prog i.good{background:var(--sage);border-color:var(--ink)} .prog i.meh{background:var(--coral);border-color:var(--ink)}
+.lvl{display:flex;border:3px solid var(--ink);border-radius:999px;overflow:hidden}
+.lvl button{font-size:14px;padding:5px 12px;color:var(--ink2)}
+.lvl button.on{background:var(--blue-l);color:var(--ink)}
+.stage .pic{width:176px;height:176px;margin:0 auto 4px}
+.stage .pic svg{animation:sway 3.2s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.stage .pic svg{animation:none}}
+.mean{font-size:24px;margin-bottom:6px}
+.say{width:56px;height:56px;display:inline-grid;place-items:center;margin:2px 5px 14px;border-radius:50%;background:var(--coral);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.say svg{width:24px;height:24px}
+.say:active{transform:translateY(3px);box-shadow:none}
+.say.slow{background:var(--card);width:48px;height:48px}
+.slots{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:6px 0 22px}
+.slot{width:46px;height:58px;display:grid;place-items:center;border-radius:10px;font-family:var(--en);font-weight:700;font-size:34px}
+.slot.blank{border:3px dashed var(--ink2)}
+.slot.blank.next{border:3px solid var(--ink);background:var(--butter-l)}
+.slot.filled{border:3px solid var(--ink);background:var(--sage-l);animation:hop .4s}
+.slot.bad{animation:shake .35s;border-color:var(--coral-d);background:var(--coral-l)}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.tiles{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;max-width:560px;margin:0 auto}
+.tile{width:58px;height:58px;border-radius:12px;border:3px solid #fff;outline:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-family:var(--en);font-weight:700;font-size:30px}
+.tile:nth-child(4n+1){background:var(--butter-l)} .tile:nth-child(4n+2){background:var(--blue-l)} .tile:nth-child(4n+3){background:var(--sage-l)} .tile:nth-child(4n){background:var(--coral-l)}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.tile.used{visibility:hidden}
+.tile.no{animation:shake .35s;background:var(--coral)}
+.feedback{min-height:28px;font-size:19px;margin-top:14px;color:var(--sage-d)}
+.feedback.no{color:var(--coral-d)}
+@media (max-width:540px){.slot{width:34px;height:48px;font-size:28px}.tile{width:50px;height:50px;font-size:26px}.stage .pic{width:146px;height:146px}.card.stage{padding:28px 14px 20px}}
+
+/* read */
+.rword{margin:2px 0 4px}
+.rword b{font-family:var(--en);font-size:22px}
+.rword span{font-size:16px;color:var(--ink2)}
+.sent{font-family:var(--en);font-size:36px;line-height:1.5;margin:6px auto 4px;max-width:660px}
+.sent span{display:inline-block;padding:0 4px;border-radius:6px;transition:background .12s;cursor:pointer}
+.sent span.key{font-weight:700;text-decoration:underline wavy var(--coral-d);text-decoration-thickness:2px;text-underline-offset:7px}
+.sent span.now{background:linear-gradient(transparent 45%,var(--butter) 45%,var(--butter) 92%,transparent 92%)}
+.ko{font-size:20px;color:var(--ink2);min-height:28px;margin-bottom:10px;cursor:pointer}
+.ko.hide{color:transparent;background:var(--blue-l);border:2.5px dashed var(--ink2);border-radius:8px;max-width:300px;margin:0 auto 10px}
+@media (max-width:540px){.sent{font-size:27px}}
+
+/* result */
+.result h2{font-family:var(--dis);font-weight:400;font-size:70px;margin:4px 0}
+.result .big{font-size:20px;color:var(--ink2)}
+.enw{font-family:var(--en);font-size:19px;color:var(--ink)}
+.starrow{display:flex;justify-content:center;gap:10px;margin:12px 0 4px}
+.starrow svg{width:46px;height:46px}
+
+/* cover */
+.cover{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,rgba(251,246,236,.98)}
+.cover .card{max-width:470px;width:100%;text-align:center;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:34px 22px 28px;box-shadow:7px 7px 0 var(--ink);position:relative}
+.cover h2{font-family:var(--dis);font-weight:400;font-size:62px;margin:4px 0 8px;line-height:1}
+.cover p{color:var(--ink2);font-size:17px;margin:14px 0 20px}
+.peek{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}
+.peek .pic{width:100%;aspect-ratio:1}
+.peek .pic:nth-child(odd){transform:rotate(-6deg)} .peek .pic:nth-child(even){transform:rotate(5deg)}
+.burst{position:fixed;pointer-events:none;z-index:60;font-size:20px;animation:burst 900ms ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+.foot{margin-top:40px;text-align:center;font-size:13px;color:var(--ink2)}
+.wc .w,.slot,.tile,.sent,.rword b,.enw{font-weight:800} .wc .w{font-size:27px} .sent{line-height:1.4} .hero h1{letter-spacing:.5px} .mark{font-size:30px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="hd-pen" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale=".6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.3" result="ga"/>
+  <feComposite in="d" in2="ga" operator="in"/>
+</filter>
+<filter id="hd-wash" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="2" seed="2" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="2" seed="12" result="p"/>
+  <feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.75 1.22" result="pa"/>
+  <feComposite in="d" in2="pa" operator="in" result="w"/>
+  <feComponentTransfer in="w"><feFuncA type="linear" slope=".92"/></feComponentTransfer>
+</filter></defs></svg>
+<div class="wrap">
+  <div class="top">
+    <div><div class="mark">my little words</div><div class="sub">초등 단어 1000개 · 뮤엠 강동미나</div></div>
+    <div class="stars" id="starCount"></div>
+  </div>
+  <div class="weeks" id="weeks"></div>
+  <div class="hero"><h1 id="heroTitle"></h1><p id="heroSub"></p></div>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-m="listen"><i class="dot"></i>듣기<svg class="ck" viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7-8" fill="none" stroke="#1C8A50" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="tab" data-m="spell"><i class="dot"></i>글자 고르기<svg class="ck" viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7-8" fill="none" stroke="#1C8A50" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="tab" data-m="read"><i class="dot"></i>예문 읽기<svg class="ck" viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7-8" fill="none" stroke="#1C8A50" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="view"></div>
+  <div class="foot">뮤엠 강동미나 · 그림 Microsoft Fluent Emoji (MIT) 손그림 변환</div>
+</div>
+<div class="cover" id="cover"><div class="card">
+  <div class="small" id="coverSmall"></div>
+  <h2 id="coverTitle"></h2>
+  <div class="peek" id="peek"></div>
+  <p>소리를 켜고 시작해요</p>
+  <button class="btn primary" id="startBtn" style="font-size:21px;padding:13px 34px">시작하기</button>
+</div></div>
+<script>
+const CK = '<svg viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7-8" fill="none" stroke="#2B211C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const THEME = {
+  reflow:true,
+  burst:['#FFCB1F','#2FB36E','#FF6448','#4C7CF0','#FF78AA'], burstChars:['★','■','●','♥'],
+  star:'<svg viewBox="0 0 24 24"><path fill="#FFCB1F" stroke="#2B211C" stroke-width="1.4" stroke-linejoin="round" d="M12 2.6l2.9 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.1l-5.8 3.1 1.2-6.4-4.7-4.5 6.4-.8z"/></svg>',
+  star0:'<svg viewBox="0 0 24 24"><path fill="none" stroke="#C9B9A6" stroke-width="1.4" stroke-dasharray="2 2" stroke-linejoin="round" d="M12 2.6l2.9 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.1l-5.8 3.1 1.2-6.4-4.7-4.5 6.4-.8z"/></svg>',
+  pic(n, cls){ return `<div class="pic ${cls}">${ICONS[n]}</div>`; },
+  weekChip(w, a, b, on, done){ return `<button class="wk ${on ? 'on' : ''} ${done ? 'isdone' : ''}" data-w="${w}" aria-label="Week ${w}"><span class="n">${WOFF + w}</span><span class="r">${a}~${b}</span><i class="done">${CK}</i></button>`; },
+  heroTitle(w){ return `Week ${WOFF + w}`; },
+  listenGrid(it, p){
+    const cols = innerWidth > 860 ? 5 : innerWidth > 540 ? 3 : 2;
+    let html = '';
+    for(let i = 0; i < it.length; i += cols){
+      html += `<div class="line" style="--cols:${cols}">` + it.slice(i, i + cols).map(w => `<button class="wc ${p.listen.includes(w[0]) ? 'ok' : ''}" data-n="${w[0]}"><span class="no">${w[0]}</span><i class="heard">${CK}</i>${THEME.pic(w[0], '')}<div class="w">${w[1]}</div><div class="m">${w[2]}</div></button>`).join('') + '</div>';
+    }
+    return html;
+  },
+};
+</script>
+<script>
+/* 주차 고르기: ?w=1~100. 1~20=1단계, 21~40=2단계 … */
+const GW = Math.min(100, Math.max(1, parseInt(new URLSearchParams(location.search).get('w') || '1', 10) || 1));
+const LV = Math.ceil(GW / 20);
+const WOFF = (LV - 1) * 20;
+document.write('<scr' + 'ipt src="levels/lv' + LV + '/html_data.js"></scr' + 'ipt>');
+</script>
+<script>
+const WORDS = (window.WORDS_FLAT || []);
+const ICONS = (window.ICONS || {});
+const AUDIO = (window.AUDIO || {});
+const SKEY = 'gdmn_lv' + LV + '_';
+</script>
+<script>
+const PER = 10;
+const WEEKS = Math.ceil(WORDS.length / PER);
+const STAR_DEFAULT = '<svg viewBox="0 0 24 24"><path fill="#FFC23D" stroke="#E7A615" stroke-width="1.2" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
+const STAR0_DEFAULT = '<svg viewBox="0 0 24 24"><path fill="#EFE9DF" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
+const SPK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const TURTLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M20 13.5c1.5 0 2-1 2-2s-1-1.5-2-1"/><path d="M7 15v3M17 15v3M4 15H2"/></svg>';
+
+/* ---------- storage (safe) ---------- */
+const MEM = {};
+function load(k, d){ try{ const v = localStorage.getItem(SKEY + k); return v ? JSON.parse(v) : (k in MEM ? MEM[k] : d); }catch(e){ return k in MEM ? MEM[k] : d; } }
+function save(k, v){ MEM[k] = v; try{ localStorage.setItem(SKEY + k, JSON.stringify(v)); }catch(e){} }
+let P = load('prog', {}); // P[week] = {listen:[n..], spell:best, read:[n..]}
+function wp(w){ return P[w] || (P[w] = {listen:[], spell:0, read:[]}); }
+
+/* ---------- audio (Web Audio) ---------- */
+let AC = null; const BUF = {}; let cur = null;
+function ctx(){ if(!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); } if(AC.state === 'suspended') AC.resume(); return AC; }
+function b64(s){ const bin = atob(s), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+function getBuf(key){
+  if(BUF[key]) return BUF[key];
+  BUF[key] = new Promise((res, rej) => { ctx().decodeAudioData(b64(AUDIO[key]), res, rej); });
+  return BUF[key];
+}
+function stop(){ if(cur){ try{ cur.onended = null; cur.stop(); }catch(e){} cur = null; } }
+async function play(key, rate = 1){
+  stop();
+  const buf = await getBuf(key);
+  const src = ctx().createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+  src.connect(ctx().destination); src.start(); cur = src;
+  return new Promise(r => { src.onended = () => { if(cur === src) cur = null; r(true); }; setTimeout(() => r(false), buf.duration / rate * 1000 + 400); });
+}
+function dur(key, rate = 1){ return getBuf(key).then(b => b.duration / rate); }
+function tone(seq){
+  try{ const c = ctx(); let t = c.currentTime;
+    seq.forEach(([f, d, type = 'sine', v = .18]) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d); t += d * .7; });
+  }catch(e){}
+}
+const sfx = { ok:() => tone([[660,.12],[990,.2]]), no:() => tone([[180,.18,'triangle',.22]]), win:() => tone([[523,.14],[659,.14],[784,.14],[1047,.35]]), tap:() => tone([[880,.05,'sine',.08]]) };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const VOW = 'aeiouy';
+function blanks(w){
+  const idx = [...w].map((c,i) => i > 0 && VOW.includes(c) ? i : -1).filter(i => i >= 0);
+  if(w.length <= 3) return idx.length ? idx : [w.length - 1];
+  if((idx.length / w.length < .5 || !idx.length) && !idx.includes(w.length - 1)) idx.push(w.length - 1);
+  return idx.sort((a,b) => a - b);
+}
+const STAR = THEME.star || STAR_DEFAULT, STAR0 = THEME.star0 || STAR0_DEFAULT;
+function pic(n, cls = ''){ return THEME.pic ? THEME.pic(n, cls) : `<div class="pic c${n % 5} ${cls}">${ICONS[n]}</div>`; }
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function burst(x, y){ for(let i = 0; i < 12; i++){ const s = document.createElement('div'); s.className = 'burst'; s.textContent = (THEME.burstChars || ['★','●','◆','✦'])[i % 4]; s.style.color = THEME.burst[i % THEME.burst.length]; s.style.left = x + 'px'; s.style.top = y + 'px'; const a = Math.PI * 2 * i / 12; s.style.setProperty('--dx', Math.cos(a) * 110 + 'px'); s.style.setProperty('--dy', Math.sin(a) * 110 + 'px'); document.body.appendChild(s); setTimeout(() => s.remove(), 950); } }
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- state ---------- */
+let week = Math.min(20, Math.max(1, GW - WOFF)), mode = 'listen';
+function items(){ return WORDS.slice((week - 1) * PER, week * PER); }
+(function initWeek(){
+  const q = new URLSearchParams(location.search).get('w') || (location.hash.match(/w=?(\d+)/) || [])[1];
+  const n = parseInt(q, 10);
+  week = n >= 1 && n <= WEEKS ? n : load('week', 1);
+  mode = load('mode', 'listen');
+})();
+
+function weekDone(w){ const p = P[w]; if(!p) return false; const cnt = WORDS.slice((w-1)*PER, w*PER).length; return p.listen.length >= cnt && p.spell >= cnt * .8 && p.read.length >= cnt; }
+function starTotal(){ let s = 0; for(let w = 1; w <= WEEKS; w++){ const p = P[w]; if(!p) continue; s += p.listen.length + p.read.length + p.spell; } return s; }
+
+function renderChrome(){
+  $('#weeks').innerHTML = Array.from({length: WEEKS}, (_, i) => {
+    const w = i + 1, a = (w - 1) * PER + 1, b = Math.min(w * PER, WORDS.length);
+    return THEME.weekChip(w, a, b, w === week, weekDone(w));
+  }).join('');
+  $('#weeks').querySelectorAll('.wk').forEach(b => b.onclick = () => { week = +b.dataset.w; save('week', week); history.replaceState(null, '', '?w=' + week); sfx.tap(); render(); });
+  const on = $('#weeks .wk.on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'});
+  const it = items();
+  $('#heroTitle').innerHTML = THEME.heroTitle(week);
+  $('#heroSub').textContent = `${it[0][0]}~${it[it.length-1][0]}번, ${it.length}단어를 듣고 고르고 읽어요`;
+  const p = wp(week);
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('on', t.dataset.m === mode);
+    const d = t.dataset.m === 'listen' ? p.listen.length >= it.length : t.dataset.m === 'read' ? p.read.length >= it.length : p.spell >= it.length * .8;
+    t.classList.toggle('done', d);
+  });
+  $('#starCount').innerHTML = STAR + '<b>' + starTotal() + '</b>';
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { mode = t.dataset.m; save('mode', mode); sfx.tap(); render(); });
+
+function render(){ stop(); runToken++; renderChrome(); ({listen:viewListen, spell:viewSpell, read:viewRead})[mode](); }
+let runToken = 0;
+
+/* ---------- LISTEN ---------- */
+function viewListen(){
+  const it = items(), p = wp(week);
+  $('#view').innerHTML = `<div class="bar"><span class="hint">그림을 누르면 소리가 나요. 따라 말해 보세요!</span>
+    <button class="btn primary" id="playAll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>전체 듣기</button></div>
+    ${THEME.listenGrid(it, p)}`;
+  document.querySelectorAll('.wc').forEach((el, i) => el.style.setProperty('--d', (i * .37 % 2.6) + 's'));
+  document.querySelectorAll('.wc').forEach(c => c.onclick = () => { runToken++; hear(c); });
+  $('#playAll').onclick = async () => {
+    const tok = ++runToken;
+    for(const c of document.querySelectorAll('.wc')){
+      if(tok !== runToken) return;
+      c.scrollIntoView({block:'nearest', behavior:'smooth'});
+      await hear(c); await new Promise(r => setTimeout(r, 650));
+    }
+  };
+}
+async function hear(c){
+  const n = +c.dataset.n;
+  document.querySelectorAll('.wc.playing').forEach(x => x.classList.remove('playing'));
+  c.classList.add('playing');
+  const pe = c.querySelector('.pic'); pe.classList.remove('pop'); void pe.offsetWidth; pe.classList.add('pop');
+  setTimeout(() => pe.classList.remove('pop'), 520);
+  await play('w' + n);
+  c.classList.remove('playing'); c.classList.add('ok');
+  const p = wp(week); if(!p.listen.includes(n)){ p.listen.push(n); save('prog', P); renderChrome(); }
+}
+
+/* ---------- SPELL ---------- */
+let sp = null;
+function viewSpell(){
+  const lvl = load('lvl', 'blank');
+  sp = {i: 0, order: items().map(w => w[0]), res: {}, lvl};
+  spellCard();
+}
+function spellCard(){
+  const it = sp.order.map(k => WORDS.find(w => w[0] === k)); const n = sp.order[sp.i]; const W = WORDS.find(w => w[0] === n); const word = W[1];
+  const bl = sp.lvl === 'all' ? [...word].map((_, i) => i) : blanks(word);
+  const need = bl.map(i => word[i]);
+  const pool = 'abcdefghijklmnoprstuvw'.split('').filter(c => !need.includes(c));
+  const extra = shuffle(pool).slice(0, sp.lvl === 'all' ? 2 : Math.min(3, Math.max(2, need.length)));
+  const tiles = shuffle(need.concat(extra));
+  sp.cur = {n, word, bl, filled: 0, miss: 0};
+  $('#view').innerHTML = `<div class="card stage">
+    <div class="navrow" style="margin:0 0 10px"><span class="small">${sp.i + 1} / ${it.length}</span>
+      <div class="lvl"><button data-l="blank" class="${sp.lvl === 'blank' ? 'on' : ''}">빈칸만</button><button data-l="all" class="${sp.lvl === 'all' ? 'on' : ''}">전체 철자</button></div></div>
+    <div class="prog">${it.map((w, k) => `<i class="${k === sp.i ? 'cur' : sp.res[w[0]] === 0 ? 'good' : sp.res[w[0]] > 0 ? 'meh' : ''}"></i>`).join('')}</div>
+    ${pic(n, 'float')}
+    <div class="mean">${W[2]}</div>
+    <div><button class="say" id="say" aria-label="듣기">${SPK}</button></div>
+    <div class="slots">${[...word].map((c, i) => bl.includes(i) ? `<div class="slot blank" data-i="${i}"></div>` : `<div class="slot fix">${c}</div>`).join('')}</div>
+    <div class="tiles">${tiles.map(c => `<button class="tile">${c}</button>`).join('')}</div>
+    <div class="feedback" id="fb"></div>
+    <div class="navrow"><button class="btn ghost" id="prev">이전 단어</button><button class="btn ghost" id="skip">건너뛰기</button></div>
+  </div>`;
+  markNext();
+  $('#say').onclick = () => play('w' + n);
+  document.querySelectorAll('.lvl button').forEach(b => b.onclick = () => { save('lvl', b.dataset.l); sp.lvl = b.dataset.l; sp.res = {}; sp.i = 0; spellCard(); });
+  $('#prev').onclick = () => { if(sp.i > 0){ sp.i--; spellCard(); } };
+  $('#skip').onclick = () => { if(!(n in sp.res)) sp.res[n] = 9; nextSpell(); };
+  document.querySelectorAll('.tile').forEach(t => t.onclick = () => pickTile(t));
+  setTimeout(() => play('w' + n), 250);
+}
+function markNext(){ document.querySelectorAll('.slot.blank').forEach((s, k) => s.classList.toggle('next', k === 0)); }
+function pickTile(t){
+  const c = sp.cur; if(c.filled >= c.bl.length) return;
+  const idx = c.bl[c.filled], slot = document.querySelector('.slot.blank');
+  if(t.textContent === c.word[idx]){
+    sfx.tap(); t.classList.add('used');
+    slot.textContent = c.word[idx]; slot.classList.remove('blank', 'next'); slot.classList.add('filled');
+    c.filled++; markNext();
+    if(c.filled >= c.bl.length) solved();
+  } else {
+    sfx.no(); c.miss++;
+    t.classList.remove('no'); void t.offsetWidth; t.classList.add('no');
+    slot.classList.remove('bad'); void slot.offsetWidth; slot.classList.add('bad');
+    const fb = $('#fb'); fb.className = 'feedback no'; fb.textContent = '다시 들어 볼까요?';
+    if(c.miss === 2) play('w' + c.n);
+  }
+}
+async function solved(){
+  const c = sp.cur; if(!(c.n in sp.res)) sp.res[c.n] = c.miss;
+  sfx.ok();
+  const r = document.querySelector('.slots').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
+  const fb = $('#fb'); fb.className = 'feedback'; fb.textContent = c.miss === 0 ? (THEME.yay || 'Bravo! 한 번에 맞혔어요') : '잘했어요!';
+  document.querySelectorAll('.tile').forEach(t => t.disabled = true);
+  const tok = runToken;
+  await new Promise(r => setTimeout(r, 350)); await play('w' + c.n);
+  await new Promise(r => setTimeout(r, 650));
+  if(tok === runToken && mode === 'spell') nextSpell();
+}
+function nextSpell(){ if(sp.i < sp.order.length - 1){ sp.i++; spellCard(); } else spellResult(); }
+function spellResult(){
+  const it = sp.order.map(k => WORDS.find(w => w[0] === k)); const good = it.filter(w => sp.res[w[0]] === 0).length;
+  const p = wp(week); if(!sp.retry){ p.spell = Math.max(p.spell, good); save('prog', P); }
+  const s = good >= it.length ? 3 : good >= it.length * .7 ? 2 : good >= it.length * .4 ? 1 : 0;
+  sfx.win();
+  const wrong = it.filter(w => sp.res[w[0]] !== 0);
+  $('#view').innerHTML = `<div class="card result">
+    <div class="small">Week ${week} 글자 고르기${sp.retry ? ' (다시 풀기)' : ''}</div>
+    <div class="starrow">${[0,1,2].map(k => k < s ? STAR : STAR0).join('')}</div>
+    <h2>${good} / ${it.length}</h2>
+    <div class="big">한 번에 맞힌 단어</div>
+    ${wrong.length ? `<p class="small" style="margin-top:14px">다시 볼 단어: <b class="enw">${wrong.map(w => w[1]).join(', ')}</b></p>` : ''}
+    <div class="navrow" style="justify-content:center;gap:10px">
+      ${wrong.length ? `<button class="btn primary" id="again2">틀린 것만 다시</button>` : ''}
+      <button class="btn ghost" id="again">처음부터 다시</button></div></div>`;
+  renderChrome();
+  $('#again').onclick = () => viewSpell();
+  if(wrong.length) $('#again2').onclick = () => { sp = {i: 0, order: wrong.map(w => w[0]), res: {}, lvl: sp.lvl, retry: true}; spellCard(); };
+}
+
+/* ---------- READ ---------- */
+let rd = 0;
+function viewRead(){ rd = Math.min(rd, items().length - 1); readCard(); }
+function readCard(){
+  const it = items(); const W = it[rd]; const n = W[0];
+  const toks = W[3].split(' ');
+  const re = new RegExp('^' + W[1] + '(s|es|ing|ed)?$', 'i');
+  const showKo = load('ko', true);
+  $('#view').innerHTML = `<div class="card stage">
+    <div class="prog">${it.map((w, k) => `<i class="${k === rd ? 'cur' : wp(week).read.includes(w[0]) ? 'good' : ''}"></i>`).join('')}</div>
+    ${pic(n, 'float')}
+    <div class="rword"><b>${W[1]}</b> <span>${W[2]}</span></div>
+    <div class="sent" id="sent">${toks.map(t => { const bare = t.replace(/[.,!?]/g, ''); return `<span class="${re.test(bare) ? 'key' : ''}">${esc(t)}</span>`; }).join(' ')}</div>
+    <div class="ko ${showKo ? '' : 'hide'}" id="ko">${W[4]}</div>
+    <div><button class="say" id="sayS" aria-label="문장 듣기">${SPK}</button><button class="say slow" id="slowS" aria-label="천천히">${TURTLE}</button></div>
+    <div class="small">문장을 듣고 따라 읽어요. 해석을 누르면 가리거나 볼 수 있어요.</div>
+    <div class="navrow"><button class="btn ghost" id="rprev">이전 문장</button><button class="btn primary" id="rnext">다음 문장</button></div>
+  </div>`;
+  $('#ko').onclick = () => { const v = !load('ko', true); save('ko', v); $('#ko').classList.toggle('hide', !v); };
+  $('#sayS').onclick = () => readAlong(n, 1);
+  $('#slowS').onclick = () => readAlong(n, .78);
+  $('#rprev').onclick = () => { if(rd > 0){ rd--; render(); } };
+  $('#rnext').onclick = () => { if(rd < it.length - 1){ rd++; render(); } else { rd = 0; render(); } };
+  document.querySelectorAll('#sent span').forEach(s => s.onclick = () => { if(s.classList.contains('key')) play('w' + n); });
+  setTimeout(() => readAlong(n, 1), 300);
+}
+async function readAlong(n, rate){
+  const tok = ++runToken;
+  const spans = [...document.querySelectorAll('#sent span')];
+  const total = await dur('s' + n, rate);
+  const weights = spans.map(s => s.textContent.replace(/[^a-z]/gi, '').length + 2);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const lead = .06 * total, body = total * .9;
+  let acc = 0; const starts = weights.map(w => { const t = lead + body * acc / sum; acc += w; return t; });
+  const t0 = performance.now();
+  const pr = play('s' + n, rate);
+  (function step(){
+    if(tok !== runToken) { spans.forEach(s => s.classList.remove('now')); return; }
+    const t = (performance.now() - t0) / 1000;
+    let k = -1; starts.forEach((s, i) => { if(t >= s) k = i; });
+    spans.forEach((s, i) => s.classList.toggle('now', i === k && t < total));
+    if(t < total + .1) requestAnimationFrame(step); else spans.forEach(s => s.classList.remove('now'));
+  })();
+  await pr;
+  if(tok === runToken){ const p = wp(week); if(!p.read.includes(n)){ p.read.push(n); save('prog', P); renderChrome(); const g = document.querySelectorAll('.prog i')[rd]; if(g) g.classList.add('good'); } }
+}
+
+/* ---------- start ---------- */
+function cover(){
+  const it = items();
+  $('#coverSmall').textContent = `${LV}단계 ${WOFF + week}주, ${it[0][0]}~${it[it.length-1][0]}번`;
+  $('#coverTitle').innerHTML = THEME.heroTitle(week);
+  $('#peek').innerHTML = it.map((w, i) => pic(w[0], 'float')).join('');
+  document.querySelectorAll('#peek .pic').forEach((el, i) => el.style.setProperty('--d', (i * .3) + 's'));
+}
+$('#startBtn').onclick = () => { ctx(); sfx.win(); $('#cover').style.display = 'none'; render(); };
+cover(); renderChrome();
+let _rz; addEventListener('resize', () => { clearTimeout(_rz); _rz = setTimeout(() => { if(mode === 'listen' && THEME.reflow && $('#cover').style.display === 'none') viewListen(); }, 200); });
+
+</script>
+</body>
+</html>
