@@ -14,7 +14,7 @@ body{font-family:'IBM Plex Sans KR',sans-serif;background:var(--bg);color:var(--
 .app{max-width:680px;margin:0 auto;padding:0 16px 80px}
 
 /* hero */
-.hero{background:var(--accent);color:#fff;margin:0 -16px 0;padding:32px 28px 36px;position:relative;overflow:hidden}
+.hero{background:var(--accent);color:#fff;margin:0;padding:32px 28px 36px;position:relative;overflow:hidden}
 .hero::after{content:'';position:absolute;right:-40px;top:-40px;width:260px;height:260px;background:rgba(255,255,255,.06);border-radius:50%}
 .heroLabel{font-size:.78rem;font-weight:800;letter-spacing:.08em;opacity:.75;margin-bottom:8px;text-transform:uppercase}
 .heroTitle{font-family:'Gothic A1',sans-serif;font-weight:900;font-size:1.65rem;line-height:1.28;margin-bottom:10px;position:relative;z-index:1}
@@ -123,6 +123,13 @@ body{font-family:'IBM Plex Sans KR',sans-serif;background:var(--bg);color:var(--
 .demoCardBtn .ds{font-size:.8rem;color:var(--soft)}
 .listen{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--accent);background:var(--accent2);color:var(--accent);border-radius:11px;padding:9px 14px;font-weight:800;font-size:.9rem;cursor:pointer;margin-bottom:10px;font-family:inherit}
 .listen:hover{background:var(--accent);color:#fff}
+.ordAns{min-height:48px;border:1.5px dashed var(--line);border-radius:11px;padding:7px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;background:var(--surface2)}
+.ordAns:empty::before{content:attr(data-ph);color:var(--soft);font-size:.82rem;padding:6px 4px}
+.ordAns.ok{border-color:var(--accent);background:var(--accent2)}
+.ordAns.no{border-color:var(--red);background:var(--red2)}
+.ordBank{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:inherit;border:1.5px solid var(--accent);background:#fff;color:var(--ink);border-radius:99px;padding:7px 13px;font-weight:700;font-size:.92rem;cursor:pointer}
+.chip:hover{background:var(--accent2)}
 
 /* faq */
 .faq{margin-bottom:9px;overflow:hidden}
@@ -621,30 +628,36 @@ async function submitInquiry(){
  }
 }
 
-/* ═══ 수업 맛보기 (원장용과 동일 데이터) ═══ */
+/* ═══ 수업 맛보기 — 실제 강동미나 체크업 문항 ═══ */
+/* ✏️ 레벨별 문항: 체크업 시험지(정답지)에서 그대로 가져왔어요. 바꾸려면 아래만 고치면 됩니다.
+   words: [영어, 정답 뜻, 오답1, 오답2]   →  단어 시험 (영어 → 뜻)
+   rev:   [우리말 뜻, 정답 영어, 오답1, 오답2] →  단어 시험 (뜻 → 영어)
+   order: [우리말 문장, 영어 문장]          →  어순 배열 (단어 칩을 순서대로 누르기) */
+const CHECKUP={
+ white:{nm:'화이트',color:'#9aa0a6',src:'White Conversation 1 · White Grammar 1 체크업',
+  words:[['See you later.','나중에 봐요.','잘 자요.','조심하세요.'],['Be careful.','조심하세요.','천만에요.','잠깐만요.'],['Long time no see.','오랜만이에요.','만나서 반가워요.','잘 가요.']],
+  order:[['나는 그것을 할 수 있다.','I can do it!'],['그녀는 우리 엄마야.','She is my mom.']]},
+ yellow:{nm:'옐로우',color:'#E8B91F',src:'Yellow Bridge 1 체크업',
+  words:[['go to bed','잠자러 가다','일어나다','세수하다'],['early','일찍','늦은','깔끔하게'],['cause trouble','문제를 일으키다','말했다','먹었다']],
+  order:[['나의 친구는 화를 냈다.','My friend got angry.'],['나는 목욕을 하지 않았다.',"I didn't take a bath."]]},
+ green:{nm:'그린',color:'#3FA15C',src:'Green 1 체크업',
+  words:[['dentist','치과의사','간식','충치'],['regret','후회하다','미소 짓다','가리다']],
+  rev:[['무서운','scared','warm','flat'],['이웃','neighborhood','owner','singer']]},
+ blue:{nm:'블루',color:'#2E86C1',src:'Blue 1 체크업',
+  words:[['quietly','조용히','~뒤에','다른'],['actually','사실, 실제로','마지막으로, 마침내','정말, 정말로'],['special','특별한','동물','먼저, 첫째로']],
+  order:[['그들은 조용히 잠을 잘 수 있다.','They can sleep quietly.'],['나는 그녀를 위해 카드를 만들 것이다.','I will make a card for her.']]},
+ red:{nm:'레드',color:'#C0392B',src:'Red 1 체크업',
+  words:[['upstairs','위층','거실','공간'],['leftover','남은, 남겨진','조각','접시'],['sneak in','몰래 들어가다','몰래 나가다','서두르다']],
+  order:[['우리 마을에 서점이 하나 있다.','There is a bookstore in my town.'],['나는 그 소식을 듣게 되어 속상하다.','I am upset to hear the news.']]},
+};
+
+/* 중등 내신 맛보기 (기존 문항 유지) */
 const DEMO_DATA={
- yellow:{title:'옐로우 · 청크·프레이즈',sw:'#E8B91F',intro:'단어를 낱개가 아니라 "덩어리(청크)"로 익혀요.',q:[
-  {q:'"나는 버스로 학교에 가" — 빈칸에 알맞은 청크는?<br><code>I ___ school by bus.</code>',c:[['go to',1],['go',0],['going',0]],e:'<b>go to</b>. "go to school"을 통째로 익히는 게 청크 학습이에요.'},
-  {q:'"좀 도와줄래?" — 자연스러운 표현은?<br><code>Can you ___ me a hand?</code>',c:[['give',1],['make',0],['take',0]],e:'<b>give a hand</b>(돕다)는 통으로 외우는 관용 청크예요.'},
-  {q:'배고플 때 원어민다운 표현은?',c:[["I'm starving!",1],['I have hungry',0],['I hungry so much',0]],e:'<b>I\'m starving</b>처럼 상황별 청크를 쌓으면 회화가 빨라져요.'},
- ]},
- pink:{title:'핑크 · 교과 내용 스피킹',sw:'#E27FA6',intro:'학교에서 배우는 내용을 영어로 말하는 연습이에요.',q:[
-  {q:'과학 "물의 순환"을 영어로?',c:[['water cycle',1],['water circle',0],['water spin',0]],e:'<b>water cycle</b>. 교과 개념을 영어로 말하는 훈련이에요.'},
-  {q:'발표를 시작하는 자연스러운 표현은?',c:[["Today I'll talk about...",1],['I talk now',0],['Listen me',0]],e:'<b>Today I\'ll talk about...</b> 발표 표현도 함께 익혀요.'},
- ]},
- greenblue:{title:'그린·블루 · 에세이 라이팅',sw:'#3FA15C',intro:'주제문·뒷받침·결론으로 한 편의 글을 써요.',q:[
-  {q:'"My favorite season is fall." 다음에 올 뒷받침 문장은?',c:[['The weather is cool and the leaves are beautiful.',1],['I have a dog.',0],['Pizza is good.',0]],e:'주제와 이어지는 <b>뒷받침 문장</b>을 고르는 훈련이에요.'},
-  {q:'에세이 구조로 맞는 것은?',c:[['도입 → 본론 → 결론',1],['결론 → 도입 → 본론',0],['본론 → 도입 → 결론',0]],e:'글의 <b>구조</b>를 잡는 것이 라이팅의 핵심이에요.'},
- ]},
  middle:{title:'중등 내신 · 서술형 문항 샘플',sw:'#2C5E8C',intro:'구글클래스 개념 → 1:1 직강 → 서술형 모의고사 흐름이에요.',q:[
   {q:'[서술형] "나는 축구하는 것을 좋아한다" — 빈칸은?<br><code>I like ___ soccer.</code>',c:[['playing',1],['play',0],['to playing',0]],e:'<b>playing</b>. 동명사 조건 영작 서술형이에요.'},
   {q:'[어법] 어색한 부분은?',c:[['She have finished her homework.',1],['He has a dog.',0],['They are happy.',0]],e:'<b>have → has</b>. 어법 오류 찾기 내신형 문항이에요.'},
  ]},
 };
-const PH_A=[
- {word:'rain',c:[['rain',1],['ran',0],['run',0]],e:'장모음 <b>ai</b> 소리 = "rain"'},
- {word:'cheese',c:[['cheese',1],['chess',0],['choose',0]],e:'이중자음 <b>ch</b> + 장모음 <b>ee</b> = "cheese"'},
-];
 
 function speak(t){
  if(!('speechSynthesis'in window)){toast('이 브라우저는 음성 재생을 지원하지 않아요');return;}
@@ -654,27 +667,37 @@ function speak(t){
  const en=vs.find(v=>/en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
  if(en)u.voice=en; window.speechSynthesis.speak(u);
 }
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 function renderDemoHome(){
  const order=[
-  {id:'white',nm:'화이트',color:'#9aa0a6',desc:'파닉스·듣기 기반 수업',demo:'phonics'},
-  {id:'yellow',nm:'옐로우',color:'#E8B91F',desc:'청크·프레이즈',demo:'yellow'},
-  {id:'pink',nm:'핑크',color:'#E27FA6',desc:'교과 내용 스피킹',demo:'pink'},
-  {id:'greenblue',nm:'그린·블루',color:'#3FA15C',desc:'에세이 라이팅',demo:'greenblue'},
-  {id:'middle',nm:'중등 커리',color:'#2C5E8C',desc:'내신 서술형 모의',demo:'middle'},
+  {id:'white',desc:'생활 표현 · 기초 문장'},
+  {id:'yellow',desc:'청크 · 동사 과거형 문장'},
+  {id:'green',desc:'스토리 단어 · 뜻 ↔ 영어'},
+  {id:'blue',desc:'단어 · 조동사 문장'},
+  {id:'red',desc:'단어 · 긴 문장 어순'},
  ];
  document.getElementById('demoHome').innerHTML=`
-  <p style="font-size:.9rem;color:var(--soft);margin-bottom:12px">각 레벨의 수업 문항을 직접 풀어보실 수 있어요.</p>
-  <div class="demoGrid">${order.map(o=>`<div class="card demoCardBtn" onclick="openDemo('${o.demo}')">
-   <div class="lv"><span class="swatch" style="background:${o.color}"></span>${o.nm}</div>
+  <div class="card" style="padding:16px 18px;margin-bottom:14px">
+   <div style="font-family:'Gothic A1',sans-serif;font-weight:900;font-size:1.02rem;margin-bottom:6px">📝 실제 체크업 문제로 체험해 보세요</div>
+   <div style="font-size:.86rem;color:var(--soft);line-height:1.7">강동미나 초등부는 레벨마다 <b style="color:var(--ink)">체크업</b>으로 실력을 확인해요.<br>
+   체크업은 <b style="color:var(--accent)">① 세 번 쓰기 → ② 단어 시험 → ③ 어순 배열</b> 순서로 진행되고,<br>아래 문제는 실제 체크업 시험지에서 그대로 가져왔어요.</div>
+  </div>
+  <div class="demoGrid">${order.map(o=>{const L=CHECKUP[o.id];return `<div class="card demoCardBtn" onclick="openDemo('${o.id}')">
+   <div class="lv"><span class="swatch" style="background:${L.color}"></span>${L.nm}</div>
    <div class="ds">${o.desc}</div>
-  </div>`).join('')}</div>`;
+  </div>`;}).join('')}
+  <div class="card demoCardBtn" onclick="openDemo('middle')">
+   <div class="lv"><span class="swatch" style="background:#2C5E8C"></span>중등 내신</div>
+   <div class="ds">서술형 · 어법 문항</div>
+  </div></div>`;
 }
 
 function openDemo(kind){
  document.getElementById('demoHome').style.display='none';
  const d=document.getElementById('demoDetail');d.style.display='block';
- d.innerHTML=kind==='phonics'?renderPhonicsDemo():renderQuizDemo(kind);
+ d.innerHTML=CHECKUP[kind]?renderCheckupDemo(kind):renderQuizDemo(kind);
  d.scrollIntoView({behavior:'smooth',block:'start'});
  if('speechSynthesis'in window)window.speechSynthesis.getVoices();
 }
@@ -683,10 +706,68 @@ function backDemo(){
  document.getElementById('demoHome').style.display='block';
 }
 
+function renderCheckupDemo(kind){
+ const L=CHECKUP[kind];let n=0;
+ const choiceRow=(opts,fbId,fbText)=>shuffle(opts.map((o,i)=>[o,i===0?1:0])).map(c=>`<button class="choice" data-ok="${c[1]}" onclick="ans(this,${c[1]},'${fbId}')">${esc(c[0])}</button>`).join('')+`</div><div class="fb" id="${fbId}">${fbText}</div>`;
+ let html='';
+ if(L.words){
+  html+=`<div class="sechead"><span class="dot"></span>단어 시험 · 영어 → 뜻</div>`;
+  html+=L.words.map((w,i)=>{n++;const id=`fw-${kind}-${i}`;return `<div class="card qcard"><div class="qn"><span class="idx">${n}</span>${esc(w[0])}</div>
+   <button class="listen" data-w="${esc(w[0])}" onclick="speak(this.dataset.w)">🔊 듣기</button>
+   <div class="choices">${choiceRow(w.slice(1),id,`정답: <b>${esc(w[1])}</b>`)}</div>`;}).join('');
+ }
+ if(L.rev){
+  html+=`<div class="sechead"><span class="dot"></span>단어 시험 · 뜻 → 영어</div>`;
+  html+=L.rev.map((w,i)=>{n++;const id=`fr-${kind}-${i}`;return `<div class="card qcard"><div class="qn"><span class="idx">${n}</span>${esc(w[0])}</div>
+   <div class="choices">${choiceRow(w.slice(1),id,`정답: <b>${esc(w[1])}</b>`)}</div>`;}).join('');
+ }
+ if(L.order){
+  html+=`<div class="sechead"><span class="dot"></span>어순 배열 · 단어를 순서대로 눌러 문장 만들기</div>`;
+  html+=L.order.map((s,i)=>{n++;const id=`ord-${kind}-${i}`;
+   const toks=s[1].replace(/[.!?]$/,'').split(' ');
+   return `<div class="card qcard" id="${id}" data-ans="${esc(toks.join(' '))}" data-full="${esc(s[1])}">
+    <div class="qn"><span class="idx">${n}</span>${esc(s[0])}</div>
+    <div class="ordAns" data-ph="아래 단어를 순서대로 눌러 주세요"></div>
+    <div class="ordBank">${shuffle(toks).map(t=>`<button class="chip" onclick="ordPick(this)">${esc(t)}</button>`).join('')}</div>
+    <div style="display:flex;gap:7px;margin-top:10px"><button class="btn primary" style="padding:9px 14px" onclick="ordCheck('${id}')">정답 확인</button><button class="btn ghost" style="padding:9px 14px" onclick="ordReset('${id}')">다시</button></div>
+    <div class="fb" id="${id}-fb"></div></div>`;}).join('');
+ }
+ return `<button class="btn ghost" style="margin-bottom:12px" onclick="backDemo()">← 목록으로</button>
+  <div style="font-weight:900;font-family:'Gothic A1',sans-serif;font-size:1.1rem;margin-bottom:4px"><span class="swatch" style="background:${L.color}"></span>${L.nm} · 체크업 체험</div>
+  <p style="font-size:.8rem;color:var(--soft);margin-bottom:6px">출처: ${L.src}</p>
+  ${html}
+  <div class="note" style="margin-top:14px">실제 체크업은 단어를 <b>세 번 쓰기</b>로 먼저 익히고, 단어 시험과 어순 배열을 <b>직접 손으로 써서</b> 봐요.</div>
+  <button class="btn ghost" style="margin-top:12px" onclick="backDemo()">← 다른 레벨 보기</button>`;
+}
+
+function ordPick(chip){
+ const card=chip.closest('.qcard');if(card.dataset.done)return;
+ const ansBox=card.querySelector('.ordAns'),bank=card.querySelector('.ordBank');
+ (chip.parentElement===bank?ansBox:bank).appendChild(chip);
+}
+function ordReset(id){
+ const card=document.getElementById(id);delete card.dataset.done;
+ const bank=card.querySelector('.ordBank');
+ [...card.querySelectorAll('.ordAns .chip')].forEach(c=>bank.appendChild(c));
+ card.querySelector('.ordAns').className='ordAns';
+ const fb=document.getElementById(id+'-fb');fb.className='fb';fb.innerHTML='';
+}
+function ordCheck(id){
+ const card=document.getElementById(id);
+ const got=[...card.querySelectorAll('.ordAns .chip')].map(c=>c.textContent).join(' ');
+ const fb=document.getElementById(id+'-fb');
+ if(!got){toast('단어를 먼저 눌러 주세요');return;}
+ const ok=got===card.dataset.ans;
+ card.querySelector('.ordAns').className='ordAns '+(ok?'ok':'no');
+ fb.className='fb show '+(ok?'ok':'no');
+ fb.innerHTML=(ok?'정답이에요! ':'아쉬워요. ')+'정답: <b>'+esc(card.dataset.full)+'</b>';
+ if(ok)card.dataset.done='1';
+}
+
 function renderQuizDemo(kind){
  const D=DEMO_DATA[kind];if(!D)return'';
  const qs=D.q.map((it,i)=>{
-  const ch=it.c.map(c=>`<button class="choice" onclick="ans(this,${c[1]},'fb-${kind}-${i}')">${c[0]}</button>`).join('');
+  const ch=it.c.map(c=>`<button class="choice" data-ok="${c[1]}" onclick="ans(this,${c[1]},'fb-${kind}-${i}')">${c[0]}</button>`).join('');
   return `<div class="card qcard"><div class="qn"><span class="idx">${i+1}</span>${it.q}</div><div class="choices">${ch}</div><div class="fb" id="fb-${kind}-${i}">${it.e}</div></div>`;
  }).join('');
  return `<button class="btn ghost" style="margin-bottom:12px" onclick="backDemo()">← 목록으로</button>
@@ -695,24 +776,11 @@ function renderQuizDemo(kind){
   ${qs}<button class="btn ghost" style="margin-top:8px" onclick="backDemo()">← 다른 레벨 보기</button>`;
 }
 
-function renderPhonicsDemo(){
- const qs=PH_A.map((it,i)=>{
-  const ch=it.c.map(c=>`<button class="choice" onclick="ans(this,${c[1]},'fph-${i}')">${c[0]}</button>`).join('');
-  return `<div class="card qcard"><div class="qn"><span class="idx">${i+1}</span>듣고 알맞은 단어를 고르세요</div>
-   <button class="listen" onclick="speak('${it.word}')">🔊 듣기</button>
-   <div class="choices">${ch}</div><div class="fb" id="fph-${i}">${it.e}</div></div>`;
- }).join('');
- return `<button class="btn ghost" style="margin-bottom:12px" onclick="backDemo()">← 목록으로</button>
-  <div style="font-weight:900;font-family:'Gothic A1',sans-serif;font-size:1.1rem;margin-bottom:10px">화이트 · 파닉스 수업 체험</div>
-  <p style="font-size:.85rem;color:var(--soft);margin-bottom:14px">🔊 듣기 버튼을 눌러 소리를 들어보세요.</p>
-  ${qs}<button class="btn ghost" style="margin-top:8px" onclick="backDemo()">← 다른 레벨 보기</button>`;
-}
-
 function ans(btn,correct,fbId){
  const box=btn.parentElement;
  [...box.children].forEach(b=>b.style.pointerEvents='none');
  if(correct){btn.classList.add('right');}
- else{btn.classList.add('wrong');[...box.children].forEach(b=>{if(b.onclick&&/,1,/.test(b.getAttribute('onclick')))b.classList.add('right');});}
+ else{btn.classList.add('wrong');[...box.children].forEach(b=>{if(b.dataset.ok==='1')b.classList.add('right');});}
  const fb=document.getElementById(fbId);fb.classList.add('show');fb.classList.add(correct?'ok':'no');
 }
 
